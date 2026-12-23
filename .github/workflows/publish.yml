@@ -29,7 +29,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: Containerfile
+          file: ./ContainerFile
           push: true
           provenance: true
           tags: ghcr.io/${{ github.repository }}:latest
