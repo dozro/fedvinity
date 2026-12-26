@@ -22,15 +22,23 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
 )
 
 func StartServer(config Configuration) {
+	if !config.DevMode {
+		logrus.Info("Running in release mode")
+		gin.SetMode(gin.ReleaseMode)
+	} else {
+		logrus.Warn("Running in debug mode; Don't do this in production environments!!!")
+	}
+
 	r := gin.Default()
 
 	r.GET("/.well-known/webfinger", func(c *gin.Context) {
 		reqRsrc := c.Query("resource")
 		// user, domain, _, _ := ExtractActorId(reqRsrc)
-		resolvedActorUrl, resolvedHtmlUrl, err := ResolveActorURL(reqRsrc)
+		resolvedActorUrl, resolvedHtmlUrl, err := ResolveActorURL(reqRsrc, config.UnvanityHost)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "fuck"})
 			return
@@ -62,5 +70,7 @@ func StartServer(config Configuration) {
 		c.Data(http.StatusOK, "application/jrd+json; charset=utf-8", raw)
 	})
 
-	go r.Run(fmt.Sprintf("0.0.0.0:%d", config.Port))
+	logrus.Infof("Starting Server, listening on 0.0.0.0:%d", config.Port)
+
+	r.Run(fmt.Sprintf("0.0.0.0:%d", config.Port))
 }

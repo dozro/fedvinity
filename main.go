@@ -16,7 +16,10 @@
 
 package main
 
+import "github.com/sirupsen/logrus"
+
 func main() {
+	logrus.Info("Initializing Server & reading config")
 	config := ReadConfig()
-	go StartServer(config)
+	StartServer(config)
 }

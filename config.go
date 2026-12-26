@@ -27,6 +27,7 @@ type Configuration struct {
 	Host         string
 	VanityHost   string
 	UnvanityHost string
+	DevMode      bool
 }
 
 func ReadConfig() Configuration {
@@ -42,10 +43,13 @@ func ReadConfig() Configuration {
 	vanityHostname := configHandler.GetStringOption(golang_simpleconfig.ConfigEntry{Key: "vanity_host", Description: "Hostname of THIS server", DefaultString: "example.social"})
 	listenPort := configHandler.GetIntOption(golang_simpleconfig.ConfigEntry{Key: "port", Description: "Port to listen on", DefaultInt: 32666})
 	unvanity := configHandler.GetStringOption(golang_simpleconfig.ConfigEntry{Key: "real_host", Description: "Hostname of REAL server", DefaultString: "social.example.org"})
+	devMode := configHandler.GetBooleanOption(golang_simpleconfig.ConfigEntry{Key: "dev_mode", DefaultBool: false, Description: "development mode.only set to true in dev setups"})
+	configHandler.ParseFlags()
 	return Configuration{
 		Host:         *hostName,
 		Port:         *listenPort,
 		VanityHost:   *vanityHostname,
 		UnvanityHost: *unvanity,
+		DevMode:      *devMode,
 	}
 }

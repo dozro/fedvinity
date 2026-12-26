@@ -47,14 +47,14 @@ func ExtractActorId(input string) (user, domain string, ok bool, err error) {
 	return user, domain, ok, err
 }
 
-func ResolveActorURL(input string) (resolvedActorUrl, resolvedHtmlUrl string, err error) {
-	user, domain, _, err := ExtractActorId(input)
+func ResolveActorURL(input, configuredRealHost string) (resolvedActorUrl, resolvedHtmlUrl string, err error) {
+	user, _, _, err := ExtractActorId(input)
 	if err != nil {
 		return "", "", err
 	}
 	u := fmt.Sprintf("https://%s/.well-known/webfinger?resource=%s",
-		domain,
-		url.QueryEscape("acct:"+user+"@"+domain),
+		configuredRealHost,
+		url.QueryEscape("acct:"+user+"@"+configuredRealHost),
 	)
 
 	req, err := http.NewRequest(http.MethodGet, u, nil)
