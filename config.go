@@ -18,15 +18,14 @@ package main
 
 import (
 	"codeberg.org/dozrye/golang_simpleconfig"
-	"github.com/gin-gonic/gin"
 )
 
 var configHandler golang_simpleconfig.SimpleConfigHandler
 
 type Configuration struct {
-	Port string
-	Host string
-	VanityHost string
+	Port         int
+	Host         string
+	VanityHost   string
 	UnvanityHost string
 }
 
@@ -43,9 +42,10 @@ func ReadConfig() Configuration {
 	vanityHostname := configHandler.GetStringOption(golang_simpleconfig.ConfigEntry{Key: "vanity_host", Description: "Hostname of THIS server", DefaultString: "example.social"})
 	listenPort := configHandler.GetIntOption(golang_simpleconfig.ConfigEntry{Key: "port", Description: "Port to listen on", DefaultInt: 32666})
 	unvanity := configHandler.GetStringOption(golang_simpleconfig.ConfigEntry{Key: "real_host", Description: "Hostname of REAL server", DefaultString: "social.example.org"})
-	return Configuration {
-		Host: *hostName,
-		Port: *listenPort,
+	return Configuration{
+		Host:         *hostName,
+		Port:         *listenPort,
+		VanityHost:   *vanityHostname,
 		UnvanityHost: *unvanity,
 	}
 }

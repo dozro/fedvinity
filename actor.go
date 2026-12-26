@@ -16,31 +16,39 @@
 
 package main
 
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/url"
+	"strings"
+)
+
 type Link struct {
-	Rel string `json:"rel"`
+	Rel  string `json:"rel"`
 	Type string `json:"type"`
 	Href string `json:"href"`
 }
 
 type ActorFinger struct {
-	Subject string `json:"subject"`
+	Subject string   `json:"subject"`
 	Aliases []string `json:"aliases"`
-	Links []Link `json:"links"`
+	Links   []Link   `json:"links"`
 }
 
-func ExtractActorId(input string) (user, domain, ok string, err error) {
+func ExtractActorId(input string) (user, domain string, ok bool, err error) {
 	clean := strings.TrimPrefix(strings.TrimSpace(input), "acct:")
 	clean = strings.TrimPrefix(clean, "@")
 
 	user, domain, ok = strings.Cut(clean, "@")
 	if !ok || user == "" || domain == "" {
-		err =  fmt.Errorf("invalid handle: %q", input)
+		err = fmt.Errorf("invalid handle: %q", input)
 	}
 	return user, domain, ok, err
 }
 
-func ResolveActorURL(input string) (resolvedActorUrl string, resolvedHtmlUrl, err error) {
-	user, domain, ok, err = ExtractActorId(input)
+func ResolveActorURL(input string) (resolvedActorUrl, resolvedHtmlUrl string, err error) {
+	user, domain, _, err := ExtractActorId(input)
 	if err != nil {
 		return "", "", err
 	}
@@ -73,13 +81,13 @@ func ResolveActorURL(input string) (resolvedActorUrl string, resolvedHtmlUrl, er
 	for _, l := range doc.Links {
 		if l.Rel == "self" && (l.Type == "application/activity+json" ||
 			strings.HasPrefix(l.Type, "application/ld+json")) {
-				resolvedActorUrl = l.href
+			resolvedActorUrl = l.Href
 		}
 		if l.Rel == "http://webfinger.net/rel/profile-page" && (l.Type == "text/html") {
-				resolvedHtmlUrl = l.href
+			resolvedHtmlUrl = l.Href
 		}
 	}
-	if resolvedActorUrl != nil || resolvedHtmlUrl != nil {
+	if resolvedActorUrl != "" || resolvedHtmlUrl != "" {
 		return resolvedActorUrl, resolvedHtmlUrl, nil
 	}
 	return "", "", fmt.Errorf("no ActivityPub self link found for %s", user)

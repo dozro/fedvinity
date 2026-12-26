@@ -16,36 +16,51 @@
 
 package main
 
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
 func StartServer(config Configuration) {
-  r := gin.Default()
+	r := gin.Default()
 
-  r.GET("/.well-known/webfinger", func(c *gin.Context) {
-	reqRsrc := c.Query("resource")
-	user, domain, _, _ := ExtractActorId(reqRsrc)
-	resolvedActorUrl, resolvedHtmlUrl, err := ResolveActorURL(reqRsrc)
-	if err != nil {
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "fuck"})
-		return
-	}
-
-	payload := ActorFinger {
-		Subject: reqRsrc,
-		Aliases: []string{reqRsrc},
-		Links: []Link{
-			Link{
-
-			}
+	r.GET("/.well-known/webfinger", func(c *gin.Context) {
+		reqRsrc := c.Query("resource")
+		// user, domain, _, _ := ExtractActorId(reqRsrc)
+		resolvedActorUrl, resolvedHtmlUrl, err := ResolveActorURL(reqRsrc)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "fuck"})
+			return
 		}
-	}
 
-	raw, err := json.Marshal(payload)
-	if err != nil {
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "marshal failed"})
-		return
-	}
+		payload := ActorFinger{
+			Subject: reqRsrc,
+			Aliases: []string{reqRsrc},
+			Links: []Link{
+				Link{
+					Rel:  "self",
+					Type: "application/activity+json",
+					Href: resolvedActorUrl,
+				},
+				Link{
+					Rel:  "http://webfinger.net/rel/profile-page",
+					Type: "text/html",
+					Href: resolvedHtmlUrl,
+				},
+			},
+		}
 
-	c.Data(http.StatusOK, "application/jrd+json; charset=utf-8", raw)
-  })
+		raw, err := json.Marshal(payload)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "marshal failed"})
+			return
+		}
 
-  go r.Run(fmt.Sprintf("0.0.0.0:%d", config.Port))
+		c.Data(http.StatusOK, "application/jrd+json; charset=utf-8", raw)
+	})
+
+	go r.Run(fmt.Sprintf("0.0.0.0:%d", config.Port))
 }
